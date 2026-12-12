@@ -28,7 +28,7 @@ def install():
         rel='static/'+name
         if not (LOCAL/rel).exists():shutil.copyfile(STAGE/rel,LOCAL/rel)
         check(file_hash(LOCAL/rel)==file_hash(STAGE/rel),'Dependency mismatch')
-    backups=STAGE.parent/'before_train_lookup'
+    backups=STAGE.parent/'before_ambiguity_policy'
     for rel in updates:
         dest=LOCAL/rel
         if dest.exists() and not (backups/rel).exists():

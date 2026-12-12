@@ -12,7 +12,7 @@ Từ chuỗi keypoint đã trích xuất, mô hình dự đoán gloss bằng CTC
 | `src/models`, `src/training`, `src/losses` | M1 BiLSTM, M2 TCN–BiLSTM, M3 TCN–Conformer, huấn luyện CTC và khôi phục checkpoint |
 | `src/decoding`, `src/metrics` | Giải mã và WER theo chuỗi gloss |
 | `web/dist`, `web/tools` | Giao diện, đọc NPY/NPZ, mô phỏng khung xương, ONNX Runtime Web, quy tắc tiếng Việt và TTS |
-| `scripts/build_train_lookup.py`, `scripts/local_g2t` | Xây dựng chỉ mục chỉ từ train, ghép vào giao diện local và kiểm thử |
+| `scripts/build_train_lookup.py`, `scripts/ambiguity_policy.py`, `scripts/local_g2t` | Xây dựng chỉ mục chỉ từ train, ghép vào giao diện local và kiểm thử |
 | `app` | Backend Python và giao diện phục vụ qua backend, độc lập với bản ONNX local |
 | `tests`, `web/tests` | Kiểm thử Python và JavaScript |
 
@@ -52,7 +52,10 @@ Bản chạy nằm trong `.state/web/local_m3_original_v1/dist`. Thư mục này
 ### Nguyên tắc tra cứu
 
 - Chuẩn hóa Unicode NFC, bỏ khoảng trắng ngoài từng gloss. Giữ nguyên hoa thường, dấu câu, thứ tự, lặp và ranh giới nhãn. Không dùng tên tệp hoặc mã mẫu để chọn câu.
-- Chuỗi khớp duy nhất và đủ điều kiện được đọc sau khi phát hết. Câu còn nghi vấn cần kiểm tra. Nếu có nhiều câu gốc, người xem chọn cách diễn đạt. Bản ghi có lỗi đã xác nhận không trả câu gốc.
+- Chuỗi khớp duy nhất và đủ điều kiện được đọc sau khi phát hết. Câu còn nghi vấn cần kiểm tra. Bản ghi có lỗi đã xác nhận không trả câu gốc.
+- Với 10 nhóm nhiều câu gốc đã rà, 4 nhóm dùng câu có tần suất cao nhất trong các phương án tương đương, 2 nhóm dùng phương án trung tính đã chọn và 4 nhóm chờ người dùng xác nhận. Đặc biệt, không dùng tần suất để suy ra thời điểm, vai giao tiếp hoặc mục đích câu hỏi.
+- Mở **Chỉnh câu** để xem các phương án, chọn câu rồi bấm **Đọc tiếng Việt**. Chọn thủ công hủy lượt tự đọc đang chờ. Nếu tự đọc được bật, mặc định chỉ phát sau khi mô phỏng kết thúc.
+- Quyết định gắn với SHA-256 của chuỗi gloss, các câu tham chiếu và số dòng train. Thay đổi chưa duyệt sẽ chặn phát hành chỉ mục mới. Báo cáo chi tiết được sinh tại `reports/local_train_lookup/AMBIGUITY_REVIEW.md` và CSV trong cùng thư mục. Giữ các tệp này và chỉ mục train trên máy.
 - Khi không khớp, áp dụng quy tắc hiện hành. Chỉ câu khớp quy tắc an toàn mới tự đọc. Bản ghép gloss chưa rõ nghĩa cần người dùng xem lại.
 - Tra được câu gốc không đảm bảo rằng mô hình nhận diện đúng. Không dùng tỷ lệ khớp trên train để thay thế WER hay chấm khả năng tổng quát hóa.
 
@@ -66,4 +69,6 @@ node scripts/qa_train36.mjs .state/web/local_m3_original_v1 ../DOANTN_DEMO_TRAIN
 
 Bước cuối cần web đang chạy và bộ 36 tệp đã chuẩn bị riêng. M3 và bộ giải mã chạy thật. Đồng hồ phát lại, DOM và đầu ra giọng nói được giả lập. Kết quả không xác nhận âm thanh thực của trình duyệt. Script chuẩn bị bộ 36 mẫu cần gói 6 mẫu trước đó ở thư mục cha và các shard train tương ứng trong `storage/processed/shards`.
 
-Bộ tra cứu được kiểm trên 22.385 dòng train, tương ứng 9.515 chuỗi khác nhau. Có 20.351 dòng đủ điều kiện đọc câu gốc tự động, 1.967 dòng cần đối chiếu ngữ cảnh, 62 dòng có nhiều cách diễn đạt và 5 dòng bị giữ lại. Các số này mô tả độ bao phủ khi đầu vào là gloss chuẩn.
+Bộ tra cứu được kiểm trên 22.385 dòng train, tương ứng 9.515 chuỗi khác nhau. Trong 62 dòng thuộc 10 nhóm nhiều cách diễn đạt, 35 dòng có phương án đọc mặc định và 27 dòng cần chọn thủ công. Tổng cộng 20.386 dòng đủ điều kiện đọc câu gốc tự động, 1.967 dòng khác cần đối chiếu ngữ cảnh và 5 dòng bị giữ lại.
+
+Trong 35 dòng có phương án mặc định, 18 dòng trùng nguyên văn với câu tham chiếu của chính dòng đó và 17 dòng dùng một cách diễn đạt khác cùng chuỗi gloss. Phân loại dựa trên văn bản. Các số liệu mô tả độ bao phủ khi đầu vào là gloss chuẩn, không đo độ chính xác suy luận hoặc dịch.

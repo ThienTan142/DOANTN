@@ -34,3 +34,41 @@ for(const kind of ['review','held']){
   }finally{ui.restore();}
  });
 }
+const variants=(await import('../dist/static/train-index.mjs')).default.filter(r=>r[1]==='ambiguous');
+assert.equal(variants.length,10);
+for (const [tokens,,choices,d] of variants) {
+  test('reviewed '+d.group+' '+d.action+' playback and user override',async()=>{
+    const ui=await mount('variants-'+d.group,{tokens});
+    try {
+      const field=k=>ui.nodes.get(k);
+      await ui.choose();
+      assert.equal(ui.spoken.length,0);
+      assert.equal(field('speechText').value,d.selected||'');
+      await ui.finishPlayback();
+      assert.deepEqual(ui.spoken.map(u=>u.text),d.selected?[d.selected]:[]);
+      await field('createSentence').dispatch('click');
+      const buttons=field('sentenceChoices').children;
+      assert.deepEqual([...buttons].map(b=>b.textContent),choices);
+      const alt=[...buttons].find(b=>b.textContent!==d.selected);
+      await alt.dispatch('click');
+      assert.equal(field('speechText').value,alt.textContent);
+      assert.equal(field('translatedText').textContent,alt.textContent);
+      assert.equal(ui.spoken.length,d.selected?1:0);
+      await field('speechRead').dispatch('click');
+      assert.equal(ui.spoken.at(-1).text,alt.textContent);
+    } finally {ui.restore();}
+  });
+}
+test('manual override before playback ends cancels the selected default',async()=>{
+  const [tokens,,choices,d]=variants.find(r=>r[3].action==='neutral');
+  const ui=await mount('override-early',{tokens});
+  try{
+    await ui.choose();
+    await ui.nodes.get('createSentence').dispatch('click');
+    const alt=[...ui.nodes.get('sentenceChoices').children].find(b=>b.textContent!==d.selected);
+    await alt.dispatch('click');
+    await ui.finishPlayback();
+    assert.equal(ui.spoken.length,0);
+    assert.equal(ui.nodes.get('speechText').value,alt.textContent);
+  }finally{ui.restore();}
+});
