@@ -1,0 +1,15 @@
+{
+  "approved_previous_policies": [
+    {
+      "name": "T4_GROUP_COALESCE_V1",
+      "effective_batch": 16,
+      "sources": {
+        "src/training/t4_batch_policy.py": "14a0d2fca1090471212563ce7087f879696e9bec8e1f335d8e36f0ae7696c93d",
+        "src/training/t4_coalesced_engine.py": "4c5ee7d17040569c37859238f944018a8eb6b975d00f1b5e03c503b965733177",
+        "src/training/t4_microbatch_adapter.py": "4d0a97e9c24074739925927cf447231b7d1ea46f7576206f5255a2a636553bc1"
+      },
+      "conformer_padding": "merge_equal_original_padding_only"
+    }
+  ],
+  "provenance": "Exact source hashes extracted from delivered V1 cell5 overlay; no arbitrary legacy policy accepted."
+}

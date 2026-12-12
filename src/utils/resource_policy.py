@@ -1,0 +1,5 @@
+"""Host RAM scheduling thresholds; independent of model/training protocol."""
+
+TRAINER_STARTUP_MIB = 1500
+TORCH_IMPORT_HEADROOM_MIB = 1100
+TRAIN_LAUNCH_MINIMUM_MIB = TRAINER_STARTUP_MIB + TORCH_IMPORT_HEADROOM_MIB

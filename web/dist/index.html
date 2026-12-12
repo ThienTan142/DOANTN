@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>DOANTN · Nhận diện ngôn ngữ ký hiệu Việt Nam</title><meta name="description" content="Xem chuyển động từ tệp keypoint, nhận diện chuỗi ký hiệu và nghe câu tiếng Việt ngay trên trình duyệt.">
+  <link rel="stylesheet" href="/static/style.css?v=studio-1212"><script type="module" src="/static/app.js?v=studio-1212"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Đến nội dung chính</a>
+<svg class="icon-library" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6m3-3v6l4 2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v6h18v-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 3 5 8H2v8h3l6 5ZM16 7a8 8 0 0 1 0 10m3-13a12 12 0 0 1 0 16"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12 5L2 13a1.6 1.6 0 0 1 2.5-2L7 13Z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4m1-4h16"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M3 5h18M3 10h14M3 15h18M3 20h10"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.5 12l2.5 2.5 5-5"/></symbol>
+<symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 4h4v6H8zM13 14h4v6h-4z"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+</defs></svg>
+<header class="mast"><div class="wrap bar">
+<a class="brand" href="/"><span><svg aria-hidden="true"><use href="#i-hand"/></svg></span>DOANTN</a><nav aria-label="Điều hướng chính">
+    <button class="nav-item active" data-view="recognition" aria-current="page"><svg><use href="#i-scan"/></svg>Nhận diện</button>
+    <button class="nav-item" data-view="training"><svg><use href="#i-wave"/></svg>Huấn luyện</button>
+    <button class="nav-item" data-view="history"><svg><use href="#i-history"/></svg>Lịch sử</button>
+    <button class="nav-item" data-view="architecture"><svg><use href="#i-layers"/></svg>Kiến trúc</button>
+  </nav>
+<div class="tools"><button title="Làm mới trạng thái" id="refreshSystem"><span id="connectionDot" class="status-dot"></span><span id="connectionText">Đang tải</span><svg aria-hidden="true"><use href="#i-reload"/></svg></button><a class="guide-link" href="/guide.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-book"/></svg>Hướng dẫn</a></div></div></header>
+<div class="wrap shell"><span id="breadcrumb" hidden></span>
+<main id="main">
+<div id="alert" class="alert" role="alert" hidden><strong id="alertTitle"></strong><span id="alertText"></span><button id="dismissAlert" aria-label="Đóng thông báo">×</button></div>
+
+<section id="view-recognition" class="view">
+<div class="page-heading"><div><h1>Nhận diện ngôn ngữ ký hiệu Việt Nam</h1><p>Chọn tệp keypoint để xem mô phỏng và nghe câu tiếng Việt.</p></div>
+<span class="private"><svg aria-hidden="true"><use href="#i-shield"/></svg>Xử lý trên thiết bị</span></div>
+<div class="recognition-grid">
+<section class="panel input-panel" aria-labelledby="inputHeading">
+<div class="panel-heading"><h2 id="inputHeading"><svg aria-hidden="true"><use href="#i-scan"/></svg>Mô phỏng chuyển động</h2>
+<label class="primary-button" for="sampleFile" id="chooseFile" role="button" tabindex="0"><svg aria-hidden="true"><use href="#i-upload"/></svg>Chọn tệp</label>
+<input id="sampleFile" type="file" accept=".npy,.npz" class="visually-hidden" tabindex="-1" aria-label="Chọn tệp keypoint"></div>
+<div class="viewer" id="viewer">
+<canvas id="skeleton" width="760" height="450" aria-label="Khung xương từ tệp keypoint"></canvas>
+<div id="viewerEmpty" class="viewer-empty"><label id="dropzone" class="dropzone" for="sampleFile">
+<img src="/static/hand.svg" alt="" draggable="false">
+<strong>Kéo thả tệp keypoint vào đây</strong><small><span id="inputType">NPY / NPZ</span> · Tối đa 24 MiB</small>
+</label></div>
+<div class="viewer-tag">137 điểm</div>
+<div class="playback"><button id="playPause" class="icon-button" disabled aria-label="Phát skeleton"><svg aria-hidden="true"><use href="#i-play"/></svg></button><input id="frameSlider" type="range" min="0" max="1" value="0" disabled aria-label="Vị trí khung hình"><output id="frameCounter">— / —</output></div>
+</div>
+<div id="fileSummary" class="file-summary" hidden><div><strong id="fileName"></strong><span id="fileMeta"></span></div><button id="clearFile" class="text-button">Bỏ mẫu</button></div>
+<div class="point-legend"><span class="legend left">Tay trái</span><span class="legend right">Tay phải</span><span class="legend body">Thân</span><label><input id="showFace" type="checkbox" checked> Hiện mặt</label></div>
+<div id="quality" class="quality" hidden><div><span>Điểm hợp lệ</span><strong id="coverage">—</strong></div><progress id="coverageBar" max="1" value="0"></progress><p id="qualityNote"></p></div>
+</section>
+<section class="panel output-panel" aria-labelledby="outputHeading">
+<div class="panel-heading"><h2 id="outputHeading"><svg aria-hidden="true"><use href="#i-text"/></svg>Kết quả nhận diện</h2></div>
+<div class="model-settings"><label for="modelSelect">Mô hình nhận diện<select id="modelSelect"><option value="model1">M1 · MS-BiLSTM-CTC</option><option value="model2">M2 · MS-TCN-BiLSTM-CTC</option><option value="model3">M3 · MS-TCN-Conformer-CTC</option></select></label>
+<div hidden><select id="decoder" aria-label="Bộ giải mã"><option value="greedy">Greedy</option></select><select id="checkpointKind" aria-label="Checkpoint"><option value="best">Best validation</option></select></div>
+<p id="modelStatus" class="model-status">Đang kiểm tra mô hình…</p></div>
+<div id="predictionState" class="prediction-state" role="status" aria-live="polite"><span class="empty-symbol"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><strong>Đang chờ tệp keypoint</strong><p>Chuỗi ký hiệu và câu tiếng Việt sẽ hiện ở đây.</p></div>
+<div id="result" class="result" hidden><div class="result-header"><span>Chuỗi ký hiệu (gloss)</span><span id="resultModel" class="mini-badge"></span></div><div id="glosses" class="glosses"></div><p id="emptyPrediction" hidden>Chưa nhận diện được ký hiệu từ mẫu này.</p><div id="translation" hidden><span>Câu tiếng Việt gợi ý</span><p id="translatedText"></p><small id="translationNote"></small></div><dl class="result-meta"><div><dt>Suy luận</dt><dd id="inferenceTime">—</dd></div><div><dt>Khung hình</dt><dd id="resultFrames">—</dd></div><div><dt>Thực thi</dt><dd>WASM FP32</dd></div></dl><div class="result-actions"><button id="createSentence" class="secondary-button" type="button">Chỉnh câu</button><button id="speak" class="secondary-button"><svg><use href="#i-volume"/></svg>Đọc câu</button><button id="copyResult" class="text-button">Sao chép</button><button id="downloadResult" class="text-button">Lưu JSON</button></div><p id="voiceInfo" class="helper-text" role="status"></p><p id="resultActionStatus" class="helper-text" role="status"></p></div>
+
+<div class="automatic-controls"><label>Tự nhận diện khi chọn tệp<input id="autoRecognize" type="checkbox" role="switch" checked></label><label>Tự đọc sau mô phỏng<input id="autoRead" role="switch" type="checkbox" checked></label></div>
+<div class="actions"><button id="predict" class="primary-button" disabled>Nhận diện</button><button id="cancelPrediction" class="secondary-button" hidden>Hủy nhận diện</button></div>
+</section></div>
+<details id="speechPanel" class="panel speech-panel">
+<summary><span><svg aria-hidden="true"><use href="#i-tune"/></svg>Chỉnh câu và giọng đọc</span><span class="help">Nhập gloss, sửa câu hoặc đổi tốc độ đọc</span></summary>
+<div class="sentence-panel" aria-labelledby="sentenceHeading">
+          <h3 id="sentenceHeading">Chuyển gloss thành câu</h3>
+          <div class="sentence-grid">
+            <div class="speech-editor">
+              <label for="sentenceGloss">Chuỗi gloss</label>
+              <textarea id="sentenceGloss" rows="3" maxlength="2000" placeholder="TÔI | CẦN | GIÚP ĐỠ" aria-describedby="sentenceHelp sentenceStatus"></textarea>
+              <p id="sentenceHelp" class="helper-text">Ngăn cách bằng dấu | hoặc xuống dòng. Giữ nguyên gloss nhiều từ, ví dụ GIÚP ĐỠ. Tối đa 256 gloss / 2.000 ký tự.</p>
+              <div class="speech-fill-actions"><button id="sentenceConvert" class="secondary-button" type="button">Tạo câu gợi ý</button><button id="sentenceFromResult" class="text-button" type="button" disabled>Lấy gloss dự đoán</button><button id="sentenceExample" class="text-button" type="button">Nạp gloss mẫu</button></div>
+            </div>
+            <div class="sentence-preview">
+              <div id="sentenceOutput" hidden><span class="subtle-label">CÂU TIẾNG VIỆT GỢI Ý</span><p id="sentenceText" class="sentence-text"></p><details><summary>Đối chiếu gloss gốc</summary><p id="sentenceOriginal" class="sentence-original"></p></details></div>
+              <p id="sentenceStatus" class="helper-text" role="status" aria-live="polite">Nhập gloss hoặc nạp gloss mẫu để bắt đầu.</p>
+              <button id="sentenceUse" class="text-button" type="button" disabled>Chuyển sang ô đọc</button>
+            </div>
+          </div>
+          <p class="research-note">Câu gợi ý được tạo theo quy tắc. Hãy kiểm tra lại nghĩa trước khi dùng.</p>
+        </div>
+        <div class="speech-grid">
+          <div class="speech-editor">
+            <label for="speechText">Văn bản đọc</label>
+            <textarea id="speechText" rows="4" maxlength="2000" placeholder="Nhập văn bản tiếng Việt, ví dụ: Xin chào, tôi cần giúp đỡ." aria-describedby="speechNote speechCount"></textarea>
+            <div class="speech-text-meta"><span id="speechSource">Văn bản nhập tay</span><span id="speechCount">0 / 2000 ký tự</span></div>
+            <div class="speech-fill-actions"><button id="speechExample" class="text-button" type="button">Nạp câu thử</button><button id="speechFromResult" class="text-button" type="button" disabled>Dùng gloss dự đoán</button></div>
+          </div>
+          <div class="speech-settings">
+            <label for="speechVoice">Giọng Việt cục bộ<select id="speechVoice" disabled><option value="">Đang tìm giọng…</option></select></label>
+            <button id="speechRefresh" class="text-button" type="button">Tải lại giọng</button>
+            <label class="speech-rate-label" for="speechRate">Tốc độ đọc <output id="speechRateValue" for="speechRate">1,0×</output></label>
+            <input id="speechRate" type="range" min="0.6" max="1.4" step="0.1" value="1" aria-label="Tốc độ đọc tiếng Việt">
+            <div class="speech-controls"><button id="speechRead" class="secondary-button" type="button" disabled><svg><use href="#i-volume"/></svg>Đọc tiếng Việt</button><button id="speechPause" class="text-button" type="button" aria-pressed="false" disabled>Tạm dừng</button><button id="speechStop" class="text-button" type="button" disabled>Dừng</button></div>
+          </div>
+        </div>
+        <p id="speechStatus" class="helper-text speech-status" role="status" aria-live="polite">Đang kiểm tra giọng đọc trên trình duyệt…</p>
+        <p id="speechNote" class="research-note">Giọng đọc sử dụng văn bản trong ô và chạy trên thiết bị của bạn.</p>
+
+</details>
+<details class="panel info"><summary><span><svg aria-hidden="true"><use href="#i-layers"/></svg>Thông tin kỹ thuật</span></summary>
+<p>Mỗi tay có 21 điểm, thân có 13 điểm và khuôn mặt có 82 điểm. Trình phát hiển thị tối đa 180 khung hình. Mô hình xử lý toàn bộ chuỗi hợp lệ bằng ONNX và giải mã CTC Greedy.</p>
+<section class="bottom-strip" aria-label="Thông tin hệ thống"><div><span>ĐẶC TRƯNG</span><strong>TRIVIS_137_V1</strong></div><div><span>TỪ VỰNG</span><strong id="vocabularySize">—</strong></div><div><span>TRAIN / VALIDATION</span><strong id="splitCounts">— / —</strong></div><div><span>THỰC THI</span><strong>Một yêu cầu mỗi lượt</strong></div></section></details></section>
+<section id="view-training" class="view" hidden>
+      <div class="page-heading"><div><p class="eyebrow">THEO DÕI THỰC NGHIỆM</p><h1>Kết quả huấn luyện</h1><p>So sánh tỷ lệ lỗi và hàm mất mát trên tập huấn luyện và tập xác thực qua từng epoch.</p></div></div>
+      <div class="training-toolbar"><label for="metricsModel">Mô hình<select id="metricsModel"><option value="model1">M1 · BiLSTM</option><option value="model2">M2 · TCN–BiLSTM</option><option value="model3">M3 · TCN–Conformer</option></select></label><label class="secondary-button" for="metricsFile"><svg><use href="#i-upload"/></svg>Nhập history.csv</label><input id="metricsFile" class="visually-hidden" type="file" accept=".csv"><button id="exportMetrics" class="text-button">Xuất CSV</button><span id="metricsSource" class="helper-text">Chưa có dữ liệu</span></div>
+      <div id="metricsEmpty" class="empty-panel"><strong>Chưa có metrics cho mô hình này</strong><p>Tải history.csv từ recovery Kaggle, chọn đúng mô hình rồi nhập vào đây. Không cần tải dataset.</p></div>
+      <div id="metricsContent" hidden><div class="metric-strip"><div><span>Epoch đã lưu</span><strong id="epochsCount">—</strong><small>/ tối đa 50</small></div><div><span>Validation WER tốt nhất</span><strong id="bestWer">—</strong><small id="bestEpoch"></small></div><div><span>Train loss mới nhất</span><strong id="lastLoss">—</strong><small id="metricsUpdated"></small></div></div><div class="charts"><section class="panel chart-panel"><div class="panel-heading"><h2>Word Error Rate</h2><span class="chart-legend">● Train <b>● Validation</b></span></div><canvas id="werChart" width="700" height="310" aria-label="Biểu đồ train và validation WER theo epoch"></canvas><p>Train WER được tích lũy trong lúc học. Validation WER đo bằng checkpoint cuối epoch.</p></section><section class="panel chart-panel"><div class="panel-heading"><h2>CTC Loss</h2><span class="chart-legend">● Train <b>● Validation</b></span></div><canvas id="lossChart" width="700" height="310" aria-label="Biểu đồ loss theo epoch"></canvas><p>Validation loss chỉ tính trên các câu có target hợp lệ, không chứa OOV.</p></section></div><div class="panel table-panel"><table><caption>Metrics theo epoch</caption><thead><tr><th>Epoch</th><th>Train loss</th><th>Train WER</th><th>Val. WER</th><th>Val. loss</th><th>Thời gian</th></tr></thead><tbody id="metricsRows"></tbody></table></div></div>
+    </section>
+    <section id="view-history" class="view" hidden><div class="page-heading"><div><p class="eyebrow">CÁC LƯỢT NHẬN DẠNG</p><h1>Lịch sử nhận diện</h1><p>Trình duyệt lưu tối đa 100 kết quả gần nhất trên thiết bị này.</p></div><button id="clearHistory" class="text-button danger">Xóa lịch sử</button></div><div id="historyEmpty" class="empty-panel"><strong>Chưa có lượt nhận dạng nào</strong><p>Khi bạn nhận diện một tệp, kết quả sẽ xuất hiện tại đây.</p></div><div id="historyList" class="history-list"></div><div class="pagination"><button id="previousPage" class="secondary-button">Trước</button><span id="historyPage">Trang 1</span><button id="nextPage" class="secondary-button">Sau</button></div></section>
+    <section id="view-architecture" class="view" hidden><div class="page-heading"><div><p class="eyebrow">THIẾT KẾ NGHIÊN CỨU</p><h1>Kiến trúc mô hình</h1><p>Ba mô hình dùng chung đặc trưng đầu vào và xử lý chuyển động theo ba cách khác nhau.</p></div></div><section class="panel architecture-common"><span class="eyebrow">PHẦN DÙNG CHUNG</span><h2>137 điểm × 7 kênh → đặc trưng 256 chiều</h2><p>Hai bàn tay, thân và mặt đi qua các Part MLP riêng. Các đặc trưng được nối và fusion trước khi học theo thời gian.</p><div class="pipeline"><span>Keypoint + motion</span><i>→</i><span>Part MLP × 4</span><i>→</i><span>Fusion 256</span><i>→</i><span>Temporal encoder</span><i>→</i><span>CTC</span></div></section><div id="architectureModels" class="architecture-models"></div><div class="scope-note"><strong>Phạm vi hiện hành</strong><p>Nhận diện chuỗi gloss có độ dài thay đổi từ keypoint trích xuất sẵn. Chưa kiểm chứng end-to-end từ video RGB hoặc webcam. WER dưới 30% là mục tiêu nghiên cứu, không phải kết quả được mặc định.</p></div></section>
+  </main>
+  <footer class="page-footer"><span>DOANTN · Nhận diện ký hiệu tiếng Việt</span><a href="/guide.html" target="_blank" rel="noopener">Hướng dẫn sử dụng</a></footer>
+</div>
+<dialog id="confirmClear"><form method="dialog"><h2>Xóa lịch sử nhận dạng?</h2><p>Chỉ xóa lịch sử của web app. Checkpoint và dữ liệu huấn luyện không bị thay đổi.</p><div class="dialog-actions"><button value="cancel" class="secondary-button">Giữ lại</button><button value="delete" class="primary-button">Xóa lịch sử</button></div></form></dialog>
+</body></html>

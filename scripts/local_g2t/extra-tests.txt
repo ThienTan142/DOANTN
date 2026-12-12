@@ -1,0 +1,36 @@
+test('ambiguous gloss requires an explicit choice and never auto-reads',async()=>{
+ const ui=await mount('choice',{tokens:['Bạn','làm','gì?']});
+ try{
+   const field=k=>ui.nodes.get(k);
+   await ui.choose(); await ui.finishPlayback();
+   assert.equal(ui.spoken.length,0); assert.equal(field('speechText').value,'');
+   assert.equal(field('sentenceChoices').children.length,2);
+   await field('createSentence').dispatch('click');
+   const opt=field('sentenceChoices').children[0];
+   await opt.dispatch('click');
+   assert.equal(field('speechText').value,opt.textContent);
+   assert.equal(ui.spoken.length,0);
+   await field('speechRead').dispatch('click'); assert.equal(ui.spoken[0].text,opt.textContent);
+ }finally{ui.restore();}
+});
+test('exact original wins over inferred text and auto-read waits for replay',async()=>{
+ const ui=await mount('sourceD04',{tokens:['Bạn','khỏe không?']});
+ try{
+   await ui.choose('not_d04.npz');
+   assert.equal(ui.nodes.get('translatedText').textContent,'Bạn khỏe không?');
+   assert.equal(ui.spoken.length,0);
+   await ui.finishPlayback();assert.deepEqual(ui.spoken.map(r=>r.text),['Bạn khỏe không?']);
+ }finally{ui.restore();}
+});
+for(const kind of ['review','held']){
+ test('no autoplay on '+kind,async()=>{
+  const {default:rows}=await import('../dist/static/train-index.mjs');
+  const [tokens,_,choices]=rows.find(r=>r[1]===kind);
+  const ui=await mount('restricted-'+kind,{tokens});
+  try{
+    await ui.choose();await ui.finishPlayback();
+    assert.equal(ui.spoken.length,0);
+    assert.equal(ui.nodes.get('speechText').value,choices[0]||'');
+  }finally{ui.restore();}
+ });
+}

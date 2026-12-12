@@ -1,0 +1,24 @@
+{
+  "task": "gloss_to_vietnamese_text",
+  "stage": "data_preparation",
+  "source_splits": {
+    "train": "data/splits/train.csv",
+    "validation": "data/splits/validation.csv"
+  },
+  "input_field": "Sign_sentence",
+  "target_field": "Sentence",
+  "gloss_separator": "|",
+  "preserve_multiword_glosses": true,
+  "normalization": "NFC; target whitespace only",
+  "output_directory": "data/derived/gloss_to_text/v1_20261211_complete",
+  "completion_manifest_required": "PREPARATION_COMPLETE.json",
+  "deduplication": "exact normalized gloss-token-list and Vietnamese-target pair; preserve source_count and provenance",
+  "train_review_policy": "computed from training targets only; no validation influence",
+  "source_split_reassignment": false,
+  "test_access": false,
+  "recognizer_checkpoints_frozen": ["M1/e48", "M2/e50", "M3/e42"],
+  "new_training_started": false,
+  "new_training_budget": null,
+  "checkpoint_initialization": null,
+  "memory_floor_mib": 512
+}

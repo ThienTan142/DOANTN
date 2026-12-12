@@ -1,0 +1,9 @@
+# Validated alternate Windows CUDA runtime; separate from the CPU environment.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1+cu128
+numpy==2.4.6
+PyYAML==6.0.3
+huggingface-hub==1.21.0
+pyarrow==26.0.1
+fsspec==2026.6.0
+psutil==7.2.2

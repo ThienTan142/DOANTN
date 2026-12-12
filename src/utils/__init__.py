@@ -1,0 +1,1 @@
+"""Bounded, auditable automation helpers."""

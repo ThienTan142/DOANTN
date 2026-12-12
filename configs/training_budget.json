@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "max_total_epochs_per_model": 50,
+  "scheduler_horizon_epochs": 150,
+  "semantics": "total completed epochs including resumed history, not additional epochs",
+  "approval": "User selected 50 epoch/model on 2026-12-05",
+  "reason": "Reduce training workload for the available Kaggle GPU quota; no cloud transfer authorized by this file"
+}

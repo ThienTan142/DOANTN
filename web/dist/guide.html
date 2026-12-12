@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng dẫn sử dụng · DOANTN</title><link rel="stylesheet" href="/static/style.css?v=studio-1212"></head>
+<body><main class="guide"><a href="/">← Về trang nhận diện</a>
+<h1>Xem mô phỏng và nghe câu tiếng Việt</h1>
+<ol><li><strong>Chọn mô hình.</strong> Bạn có thể dùng M1 (epoch 48), M2 (epoch 50) hoặc M3 (epoch 42). Lần đầu, trình duyệt cần tải khoảng 17–32 MB trọng số và 11 MB thư viện.</li>
+<li><strong>Chọn tệp.</strong> Kéo một tệp <code>.npz</code> hoặc <code>.npy</code> vào khung mô phỏng. Nếu có bộ mẫu, giải nén trước rồi chọn từng tệp trong thư mục <code>MAU_DAU_VAO</code>. Giữ hai công tắc tự động ở trạng thái bật.</li>
+<li><strong>Xem chuyển động.</strong> Mô hình nhận diện trong lúc mô phỏng. Khung kết quả hiển thị chuỗi ký hiệu dự đoán (gloss) và câu tiếng Việt gợi ý từ chuỗi đó. Đổi mô hình để nhận diện lại cùng một tệp.</li>
+<li><strong>Nghe kết quả.</strong> Trang tự đọc khi mô phỏng phát hết và câu đã khớp quy tắc. Nếu đã tạm dừng, hãy bấm phát tiếp. Kéo thẳng tới khung cuối sẽ không kích hoạt tự đọc. Với chuỗi chưa rõ nghĩa, chọn <strong>Chỉnh câu</strong> để xem lại rồi chuyển câu đã chỉnh sang ô đọc.</li></ol>
+<section class="panel" style="margin-top:24px"><h3>Nếu không nghe thấy âm thanh</h3><p>Mở <strong>Chỉnh câu và giọng đọc</strong> rồi bấm <strong>Đọc tiếng Việt</strong>. Nếu trình duyệt chưa tìm thấy giọng Việt cục bộ, cài giọng trong hệ điều hành rồi bấm <strong>Tải lại giọng</strong>. Bạn có thể thử giọng bằng nút <strong>Nạp câu thử</strong>.</p></section>
+<h2 id="train-demo">Đối chiếu với các bộ mẫu</h2><p>Các mẫu này lấy từ tập huấn luyện và được cung cấp riêng. Đối chiếu theo mã tệp. Câu tham chiếu không thay thế dự đoán của mô hình. Các mẫu đã học chỉ phục vụ minh họa.</p>
+<table><thead><tr><th>Bộ 6 câu</th><th>Bộ 8 câu</th><th>Câu tham chiếu</th><th>Số khung</th></tr></thead><tbody>
+<tr><td>D01</td><td>T01</td><td>Cảm ơn.</td><td>91</td></tr>
+<tr><td>D02</td><td>T02</td><td>Tạm biệt.</td><td>114</td></tr>
+<tr><td>D03</td><td>T03</td><td>Bạn tên gì?</td><td>106</td></tr>
+<tr><td>D04</td><td>T04</td><td>Bạn khỏe không?</td><td>85</td></tr>
+<tr><td>D05</td><td>T05</td><td>Tôi thích mèo.</td><td>150</td></tr>
+<tr><td>—</td><td>T06</td><td>Tôi có thể giúp gì cho bạn?</td><td>97</td></tr>
+<tr><td>D06</td><td>T07</td><td>Tôi muốn uống một tách trà.</td><td>169</td></tr>
+<tr><td>—</td><td>T08</td><td>Tôi muốn mua một ít thịt.</td><td>113</td></tr>
+</tbody></table>
+<h2>Dữ liệu và quyền riêng tư</h2><p>Trang xử lý keypoint trên thiết bị, không gửi tệp lên máy chủ. Trình duyệt lưu tối đa 100 lượt nhận diện trong mục Lịch sử. Bạn có thể tải kết quả dưới dạng JSON hoặc xóa lịch sử trên thiết bị.</p>
+<p>Tệp tối đa 24 MiB, dài từ 1 đến 1.200 khung hình. Các định dạng hỗ trợ gồm đặc trưng FP32 [T,137,7], điểm đã chọn [T,137,4] hoặc NPZ tám mảng Raw553 theo cấu trúc của đồ án. Trang không nhận video, webcam hay tệp có nhãn split=test.</p>
+<h2>Giới hạn của câu gợi ý</h2><p>Chuỗi gloss là các nhãn ký hiệu theo thứ tự mô hình nhận diện. Trang dùng quy tắc để sắp xếp một số cấu trúc đơn giản. Khi chuỗi có nhiều mệnh đề, thiếu tín hiệu nét mặt hoặc chưa rõ chủ thể, hãy đối chiếu gloss trước khi sử dụng. Câu gợi ý có thể sai nghĩa.</p>
+<h2>Nguồn học và tham khảo</h2><p>Có thể tra ký hiệu tại <a href="https://qipedc.moet.gov.vn/dictionary" target="_blank" rel="noopener noreferrer">từ điển QIPEDC</a>. <a href="https://qipedc.moet.gov.vn/congvan/T%C3%A0i%20li%E1%BB%87u%20t%E1%BA%ADp%20hu%E1%BA%A5n-Nh%C3%A2n%20vi%C3%AAn%20h%E1%BB%97%20tr%E1%BB%A3.pdf#page=27" target="_blank" rel="noopener noreferrer">Tài liệu tập huấn Bộ GD&amp;ĐT / HCMUE, trang PDF 27–29</a> trình bày ví dụ trật tự câu và vai trò tín hiệu ngoài tay. Đây là tài liệu giáo dục tham khảo. Quy tắc của ứng dụng chỉ hỗ trợ một số cấu trúc câu.</p>
+</main></body></html>

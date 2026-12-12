@@ -1,0 +1,21 @@
+project: TriViS-CSLR
+dataset_repo: Haloroute/TriVis-MediaPipe
+dataset_revision: 6d96303ef5fc4689bc1da627b97a780b6827ae40
+feature_contract: TRIVIS_137_V1
+seed: 42
+blank_id: 0
+model_variants: [model1, model2, model3]
+training:
+  max_epochs: 150
+  batch_size: 2
+  gradient_accumulation: 8
+  effective_batch_size: 16
+  length_bucket_window: 64
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  dropout: 0.2
+  early_stopping_patience: 15
+  precision: amp_fp16_model_ctc_fp32
+  beam_size: 10
+  temporal_stride: 1
