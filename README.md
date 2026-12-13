@@ -2,7 +2,7 @@
 
 Từ chuỗi keypoint đã trích xuất, mô hình dự đoán gloss bằng CTC. Ứng dụng tra câu tiếng Việt theo **toàn bộ chuỗi gloss dự đoán**, phát lại chuyển động và chuyển văn bản thành giọng nói trên thiết bị.
 
-Đây là bản mã nguồn riêng tư. Dữ liệu ký hiệu, từ điển, chỉ mục câu, lịch sử huấn luyện, trọng số ONNX, checkpoint và thông tin xác thực được quản lý riêng. Cần có quyền sử dụng và các tệp riêng tương ứng để chạy nhận diện thật.
+Mã nguồn của đồ án được công khai trên GitHub. Bạn có thể chạy các kiểm thử web bằng dữ liệu giả lập ngay sau khi cài đặt. Để nhận diện ký hiệu từ tệp keypoint, bạn cần có quyền sử dụng và chuẩn bị riêng các tệp mô hình, từ điển và chỉ mục câu theo hướng dẫn bên dưới. Kho này không chứa dữ liệu ký hiệu, lịch sử huấn luyện, trọng số ONNX, checkpoint hay thông tin xác thực.
 
 ## Thành phần
 
