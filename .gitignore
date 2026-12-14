@@ -39,3 +39,6 @@ web/dist/models/
 web/dist/model-manifest.json
 web/dist/data/
 web/dist/licenses/
+*.task
+*.sqlite3
+live_sentences.json

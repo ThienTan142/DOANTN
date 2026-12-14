@@ -1,10 +1,64 @@
 # DOANTN · Nhận diện ngôn ngữ ký hiệu Việt Nam
 
+## ViSign · ModelV1 E20
+
+ViSign nhận hình từ camera hoặc đọc chuỗi keypoint. Với camera, trình duyệt trích điểm mốc bằng MediaPipe và gửi tọa độ tới máy chủ trên cùng máy. ModelV1 xử lý từng cụm 15 khung hình. Khi kết thúc lượt, ứng dụng ghép các mảnh BPE thành gloss và tra toàn bộ chuỗi trong chỉ mục tiếng Việt xây từ tập huấn luyện.
+
+Chế độ tự đọc chỉ phát âm khi có đúng một câu khớp đã duyệt. Nếu có nhiều câu, người dùng chọn câu phù hợp. Khi thiếu chỉ mục hoặc không khớp, ứng dụng đưa ra gợi ý theo quy tắc để người dùng kiểm tra trước khi đọc. Kết quả trên dữ liệu keypoint không đo độ chính xác của camera trong môi trường thực.
+
+### Chạy ứng dụng trên Windows
+
+Dùng Python 3.11 và Node.js có npm. Từ thư mục gốc của kho mã, chạy trong PowerShell
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-live.txt
+.\.venv\Scripts\python.exe -m scripts.install_live_assets
+```
+
+Bước cài đặt cuối tải bộ trích điểm cho camera vào `.state/camera_assets`. Nếu chỉ dùng tệp keypoint, có thể bỏ qua bước tải này.
+
+- **Bắt buộc để suy luận** — đặt gói E20 đã được cấp quyền ở `.state/live_E20.zip` hoặc đặt biến môi trường `VSL_E20` tới gói tương ứng. Máy chủ kiểm tra SHA-256 của gói, trọng số và cấu trúc mô hình trước khi phục vụ. Cần tối thiểu 1.500 MiB RAM trống khi nạp.
+- **Để tra câu gốc** — đặt chỉ mục đã duyệt ở `.state/live_sentences.json`. Công cụ `scripts/live_sentences.py` dành cho người có đủ chỉ mục huấn luyện, cơ sở dữ liệu câu gốc và bảng duyệt riêng.
+- **Tệp đầu vào** — NPY với kích thước `[T,137,4]` hoặc NPZ chứa `compact` hay bộ 553 điểm gốc theo `app/inputs.py`. Bốn kênh là X, Y, Z và độ tin cậy. Giới hạn 1.200 khung hình và 24 MiB. Máy chủ từ chối tệp có metadata gắn nhãn test.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_vsl_live
+```
+
+Mở [ViSign trên máy](http://127.0.0.1:8874) sau khi máy chủ báo sẵn sàng. Có thể chạy `Mo_ModelV1.cmd` nếu môi trường Python đã được kích hoạt và có npm.
+
+### Mã nguồn và kiểm thử
+
+| Thành phần | Vai trò |
+|---|---|
+| `app/live/`, `app/live_server.py` | Giao diện camera và tệp, WebSocket, tra câu và đọc tiếng Việt |
+| `m4/model.py`, `m4/checks.py` | ModelV1, trạng thái xử lý theo cụm và đối chiếu đầu ra |
+| `m4v2/`, `scripts/m4_v2_reader.py` | Chỉ mục dữ liệu 2.1 sau cách ly, 21.765 mẫu train và 2.721 mẫu validation, bộ mã BPE và vòng huấn luyện CTC |
+| `scripts/m4v21_diag_e20.py` | Mã chẩn đoán dùng trong phiên Kaggle đã nạp E20 và validation, cần các biến của notebook |
+
+Tên thư mục `m4v2` chỉ phiên bản quy trình dữ liệu của ModelV1. Gói dữ liệu, trọng số, câu tham chiếu, hồ sơ cá nhân và thông tin đăng nhập được lưu riêng.
+
+Các kiểm thử sau dùng dữ liệu giả lập và không yêu cầu checkpoint.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-web-dev.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_live_modelv1.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_m4v21_diag_e20.py
+node --test tests/live-sentence.test.mjs
+```
+
+---
+
+## Các thử nghiệm trước đây
+
+Phần dưới đây mô tả phiên bản web ONNX cũ với quy trình cài đặt riêng.
+
 Từ chuỗi keypoint đã trích xuất, mô hình dự đoán gloss bằng CTC. Ứng dụng tra câu tiếng Việt theo **toàn bộ chuỗi gloss dự đoán**, phát lại chuyển động và chuyển văn bản thành giọng nói trên thiết bị.
 
 Mã nguồn của đồ án được công khai trên GitHub. Bạn có thể chạy các kiểm thử web bằng dữ liệu giả lập ngay sau khi cài đặt. Để nhận diện ký hiệu từ tệp keypoint, bạn cần có quyền sử dụng và chuẩn bị riêng các tệp mô hình, từ điển và chỉ mục câu theo hướng dẫn bên dưới. Kho này không chứa dữ liệu ký hiệu, lịch sử huấn luyện, trọng số ONNX, checkpoint hay thông tin xác thực.
 
-## Thành phần
+### Thành phần
 
 | Đường dẫn | Chức năng |
 |---|---|
@@ -18,7 +72,7 @@ Mã nguồn của đồ án được công khai trên GitHub. Bạn có thể ch
 
 M1 dùng epoch 48, M2 dùng epoch 50 và M3 dùng epoch 42. Ngân sách tối đa 50 epoch mỗi mô hình, lịch learning rate giữ mốc 150 epoch. Các bước dưới đây không huấn luyện lại.
 
-## Kiểm thử web không cần dữ liệu
+### Kiểm thử web không cần dữ liệu
 
 Đã kiểm tra với Node.js 24 và npm. Chạy từ thư mục gốc trong PowerShell.
 
@@ -32,7 +86,7 @@ cd ..
 
 Các bộ kiểm thử dùng dữ liệu giả lập để kiểm tra ứng dụng. Chúng không đo độ chính xác trên người ký mới.
 
-## Tạo bản local có tra cứu
+### Tạo bản local có tra cứu
 
 Dùng Python 3.11 và Node.js 24. Cài các phụ thuộc dữ liệu từ `requirements.txt` nếu môi trường chưa có. Các thành phần huấn luyện và backend có yêu cầu riêng. Đặt các tài sản **được cấp phép** đúng thư mục trước khi chạy.
 
