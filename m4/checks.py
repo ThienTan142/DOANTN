@@ -85,4 +85,4 @@ def smoke(classes,device):
 
 if __name__=='__main__':
     torch.set_num_threads(2)
-    smoke(2021,'cpu')
+    smoke(10924,'cpu')

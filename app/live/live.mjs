@@ -74,7 +74,7 @@ function landmarks(res){
 }
 function show(r){
   $('words').replaceChildren();
-  for(const word of r.words){const t=document.createElement('span');t.textContent=word==='<INVALID_BPE>'?'[mảnh lỗi]':word;$('words').append(t)}
+  for(const word of r.words){const t=document.createElement('span');t.textContent=word;$('words').append(t)}
   if(!r.words.length)$('words').textContent=r.final?'Không nhận được gloss.':'Đang chờ ký hiệu hoàn chỉnh…';
 }
 function exchange(a,msg){
@@ -101,7 +101,9 @@ async function begin(file){
     }
     if(!active())return;
     state('Đang nạp mô hình…');a.socket=new WebSocket('ws://'+location.host+'/stream');
-    const init=await exchange(a);if(!init.ready||!active())return;
+    const init=await exchange(a);if(!active())return;
+    if(!init.ready||init.model!=='model'||init.epoch!==22||init.target!=='direct_gloss'||init.classes!==9366||init.chunk!==15)
+      throw Error('Sai phiên bản máy chủ. Cần model DirectGloss E22.');
     if(!file){
       state('Đang chuẩn bị camera…');
       if(!tracker){
@@ -139,7 +141,7 @@ async function begin(file){
     show(r);close(a);
     $('badge').textContent=file?file.name:'Đã tắt camera';
     state(r.hands?'Đã kết thúc câu':'Chưa thấy bàn tay',!r.hands);
-    if(!r.words.length||r.words.includes('<INVALID_BPE>')){
+    if(!r.words.length){
       $('notice').textContent='Chưa có chuỗi hợp lệ để tự đọc. Hãy kiểm tra lại hoặc nhập câu.';return;
     }
     const {status,choices}=r.sentence;

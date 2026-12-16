@@ -42,3 +42,12 @@ web/dist/licenses/
 *.task
 *.sqlite3
 live_sentences.json
+
+# Local presentation materials and private E22 runtime assets
+*.docx
+*.pptx
+*.pdf
+web/e22/ui/*.json
+web/e22/static/vendor/
+web/e22/vision/
+web/e22/licenses/

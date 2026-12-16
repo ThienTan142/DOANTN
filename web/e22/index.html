@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/ui/mark.svg"><title>ViSign • Nhận diện ký hiệu</title><link rel="stylesheet" href="/ui/live.css">
+<script type="module" src="/ui/live.mjs?epoch=22"></script></head>
+<body>
+<header><div class="bar"><strong><span class="logo">∿</span> ViSign</strong><small>Nhóm 3</small><span class="tag">DirectGloss &nbsp; · &nbsp; E22</span></div></header>
+<main><p class="kicker">NGÔN NGỮ KÝ HIỆU VIỆT NAM</p>
+<h1>Nhận diện ký hiệu liên tục</h1>
+<p class="intro">Chọn tệp điểm mốc hoặc bật camera. ViSign nhận diện từng cụm 15 khung hình ngay trên thiết bị của bạn.</p>
+<div class="grid"><section>
+<div class="switch"><button id="kp" aria-pressed="true">Tệp keypoint</button><button id="cam" aria-pressed="false">Camera</button></div>
+<div id="stage">
+<video muted playsinline id="video"></video><canvas id="skeleton" width="800" height="480"></canvas>
+<div id="placeholder"><svg id="camIcon" hidden viewBox="0 0 72 72" aria-hidden="true"><rect x="9" y="19" width="39" height="34" rx="8"/><path d="M48 29L64 21V51L48 43Z"/></svg><img alt="" id="fileIcon" src="/static/hand.svg"><b id="hint">Chọn một chuỗi điểm mốc</b><span id="guide">NPY hoặc NPZ • Tối đa 1.200 khung hình</span></div>
+<span id="badge">Chờ đầu vào</span>
+</div>
+<div class="stats"><span id="count">0 khung hình</span><span id="hand">Tay &nbsp; —</span><span id="fps">FPS &nbsp; —</span></div>
+<div class="actions"><button class="primary" id="start">Chọn tệp</button><input type="file" id="file" accept=".npz,.npy" hidden><button id="end" disabled>Kết thúc câu</button><button id="reset">Xóa</button></div>
+<div class="lookup"><span id="dictState" role="status">Đang kiểm tra bảng câu tiếng Việt…</span></div>
+<p id="privacy">Camera chỉ bật khi bạn cho phép. Hình ảnh được xử lý trong trình duyệt. Dữ liệu chỉ được xử lý trên máy bạn.</p>
+</section>
+<section class="right">
+<div class="status"><i></i><span id="state" role="status">Sẵn sàng nhận đầu vào</span></div>
+<h2>Chuỗi gloss dự đoán</h2><div id="words" aria-live="polite">Ký hiệu sẽ xuất hiện tại đây.</div>
+<div class="sep"></div><label for="sentence">Câu tiếng Việt</label>
+<div id="matchState" role="status" hidden></div><div id="choices"></div><textarea id="sentence" rows="3" placeholder="Bạn có thể chỉnh sửa câu trước khi đọc." maxlength="2000"></textarea>
+<div id="notice">Câu gợi ý được tạo sau khi kết thúc lượt nhận diện.</div>
+<div class="actions"><button class="primary" id="speak" disabled>Đọc tiếng Việt</button><button id="mute" disabled>Dừng đọc</button></div>
+<label class="check"><input type="checkbox" id="auto" checked> Tự đọc khi khớp câu gốc đã duyệt và phát xong</label>
+</section></div>
+<footer>Bản thử nghiệm. Hãy kiểm tra câu dự đoán trước khi sử dụng.</footer></main></body></html>

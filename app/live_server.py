@@ -1,10 +1,7 @@
-"""ModelV1 local streaming server. No RGB uploads or training endpoints."""
+"""DirectGloss local streaming server. No RGB uploads or training endpoints."""
 import asyncio
-import hashlib
 import io
 import json
-import os
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -17,15 +14,14 @@ from app.errors import AppError
 from app.inputs import parse_sample, read_array, RAW_KEYS
 from app.settings import ROOT, Settings
 from m4.data import guard, sha
-from m4v2.codec import GlossStream
+from m4.selected import NAME, MODEL, CHUNK, EPOCH, TRAIN, decode, load_selected
 from src.data.compact import select_raw137
 from src.data.keypoints import load_mapping
 
 WEB = ROOT/'app'/'live'
 ASSETS = ROOT/'.state'/'camera_assets'
 VISION = ASSETS/'node_modules'/'@mediapipe'/'tasks-vision'
-ARCHIVE = Path(os.environ.get('VSL_E20', ROOT/'.state'/'live_E20.zip'))
-DIGEST = 'a86e3dd361f971ea022f82fbc12cf8a2beaa687e9cd96d43db79d6406c712e6e'
+SENTENCE_HASH='86af054297f13f5b2c11209567152945d45507f9c56e8ac890b7783d60015d07'
 MODEL_HASH = 'e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8'
 MAX = 1200
 api = FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
@@ -37,10 +33,11 @@ from functools import lru_cache
 
 @lru_cache(maxsize=1)
 def sentences():
-    path=ROOT/'.state'/'live_sentences.json'
-    if not path.is_file() or sha(path)!='b4b555f12163481769b1a0f3210f0403d388b774930a6ddae1e37e79ea80eeb1':
-        return None
-    return {tuple(tokens):(status,choices) for tokens,status,choices in json.loads(path.read_bytes())['entries']}
+    path=MODEL/'sentences.json'
+    if not path.is_file() or sha(path)!=SENTENCE_HASH:return None
+    data=json.loads(path.read_bytes())
+    if data['train_hash']!=TRAIN:return None
+    return {tuple(tokens):(status,choices) for tokens,status,choices in data['entries']}
 
 def match(words):
     index=sentences()
@@ -51,24 +48,7 @@ def match(words):
 def load():
     global cached
     if cached is None:
-        guard(1500)
-        if not ARCHIVE.is_file() or sha(ARCHIVE)!=DIGEST:
-            raise ValueError('Sai checkpoint E20 hoặc chưa cài đặt.')
-        import torch
-        from m4.model import M4
-        torch.set_num_threads(2)
-        with zipfile.ZipFile(ARCHIVE) as z:
-            b=z.read('best.pt')
-            if hashlib.sha256(b).hexdigest()!=z.read('best.sha256').decode().strip():
-                raise ValueError('Sai mã băm trọng số.')
-            vocab=json.loads(z.read('vocab.json'))
-            p=torch.load(io.BytesIO(b),map_location='cpu',weights_only=True)
-            if p['epoch']!=20 or len(vocab)!=2020:
-                raise ValueError('Sai phiên bản mô hình.')
-        net=M4(2021)
-        net.load_state_dict(p['weights'],strict=True)
-        guard()
-        cached=(net.eval(),vocab)
+        cached=load_selected()
     guard()
     return cached
 
@@ -97,8 +77,8 @@ def parse_raw(body,name):
 class Utterance:
     def __init__(self,net,vocab):
         from m4.model import Stream
-        self.stream=Stream(net,15)
-        self.decoder=GlossStream(vocab)
+        self.stream=Stream(net,CHUNK)
+        self.vocab=vocab
         self.count=0
         self.words=[]
         self.hands=False
@@ -113,7 +93,7 @@ class Utterance:
             self.count+=len(x)
             self.hands |= bool((x[:,:42,3]>0).any())
             ids=self.stream.push(x)
-        self.words.extend(self.decoder.push(ids,final))
+        self.words.extend(decode(ids,self.vocab))
         return dict(words=self.words.copy() if self.hands else [],frames=self.count,final=final,hands=self.hands)
 
 @api.middleware('http')
@@ -145,7 +125,7 @@ async def file(request:Request,name:str):
         x,fps=await asyncio.to_thread(parse_raw,bytes(body),name)
         from fastapi import Response
         return Response(x.astype('<f4',copy=False).tobytes(),media_type='application/octet-stream',
-                        headers={'X-FPS':str(fps or 25)})
+                        headers={'X-FPS':str(fps or 30)})
     except AppError as e:
         return JSONResponse({'error':'Tệp bị từ chối. Chỉ nhận tệp keypoint demo, train hoặc validation hợp lệ.'},e.status)
     except (ValueError,RuntimeError) as e:
@@ -164,7 +144,7 @@ async def stream(ws:WebSocket):
         async with lock:
             model=await asyncio.to_thread(load)
             u=Utterance(*model)
-            await ws.send_json({'ready':True,'epoch':20})
+            await ws.send_json({'ready':True,'model':NAME,'epoch':EPOCH,'classes':len(model[1])+1,'chunk':CHUNK,'target':'direct_gloss'})
             while True:
                 msg=await asyncio.wait_for(ws.receive(),timeout=90)
                 if msg['type']=='websocket.disconnect':return

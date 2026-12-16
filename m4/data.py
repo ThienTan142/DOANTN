@@ -80,3 +80,10 @@ def stage(inp,tmp):
         return tmp/'storage/shards',tmp/'project/data/splits',m
     finally:
         if archive: archive.close()
+
+def load_raw(r,shards):
+    arr=np.load(shards/r['file'],allow_pickle=False,mmap_mode='r')
+    start,n=r['offset'],r['frames']
+    x=arr[start:start+n].copy()
+    check(x.shape==(n,137,4) and x.dtype==np.float32 and hashlib.sha256(x).hexdigest()==r['sha'],'sample digest')
+    return x

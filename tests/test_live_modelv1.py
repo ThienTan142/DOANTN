@@ -20,11 +20,13 @@ class Live(unittest.TestCase):
 
     def test_stream_sends_translation_only_at_end(self):
         class FakeUtterance:
+            def __init__(self, net, vocab):
+                self.vocab = vocab
             def feed(self,x=None):
                 if x is not None:
                     assert x.shape==(15,137,4)
                 return {'words':['a']}
-        with patch('app.live_server.load',return_value=()), \
+        with patch('app.live_server.load',return_value=(None, ['a'])), \
              patch('app.live_server.Utterance',FakeUtterance), \
              patch('app.live_server.sentences',return_value={('a',):('approved',['text'])}), \
              TestClient(api,base_url='http://127.0.0.1:8874') as c:

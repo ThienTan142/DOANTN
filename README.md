@@ -1,52 +1,73 @@
-# DOANTN · Nhận diện ngôn ngữ ký hiệu Việt Nam
+# ViSign · Nhận diện ngôn ngữ ký hiệu Việt Nam
 
-## ViSign · ModelV1 E20
+Phiên bản hiện tại dùng **DirectGloss E22**. Ứng dụng nhận chuỗi điểm mốc (keypoint) từ tệp hoặc camera và xử lý từng cụm tối đa 15 khung hình. Bộ giải mã Connectionist Temporal Classification (CTC) trả về các gloss nguyên vẹn. Một gloss có thể gồm nhiều tiếng. Ví dụ, chuỗi `lớp trưởng | ai` có hai gloss.
 
-ViSign nhận hình từ camera hoặc đọc chuỗi keypoint. Với camera, trình duyệt trích điểm mốc bằng MediaPipe và gửi tọa độ tới máy chủ trên cùng máy. ModelV1 xử lý từng cụm 15 khung hình. Khi kết thúc lượt, ứng dụng ghép các mảnh BPE thành gloss và tra toàn bộ chuỗi trong chỉ mục tiếng Việt xây từ tập huấn luyện.
+Khi xử lý xong cả phần dư cuối câu, ứng dụng đối chiếu toàn bộ chuỗi dự đoán với bảng câu tiếng Việt xây từ tập huấn luyện. Tính năng đọc tự động chỉ hoạt động khi người dùng bật tùy chọn này và chuỗi khớp duy nhất một câu đã duyệt. Người dùng kiểm tra các gợi ý còn lại trước khi đọc.
 
-Chế độ tự đọc chỉ phát âm khi có đúng một câu khớp đã duyệt. Nếu có nhiều câu, người dùng chọn câu phù hợp. Khi thiếu chỉ mục hoặc không khớp, ứng dụng đưa ra gợi ý theo quy tắc để người dùng kiểm tra trước khi đọc. Kết quả trên dữ liệu keypoint không đo độ chính xác của camera trong môi trường thực.
+## Kết quả thực nghiệm
 
-### Chạy ứng dụng trên Windows
+Nhóm chọn epoch 22 trong 25 epoch theo tỷ lệ lỗi gloss (Word Error Rate, WER) thấp nhất trên validation. Tập train có 21.778 clip và 9.365 gloss riêng biệt. Đầu ra gồm 9.366 lớp, trong đó mã 0 là blank.
 
-Dùng Python 3.11 và Node.js có npm. Từ thư mục gốc của kho mã, chạy trong PowerShell
+| Tập | Clip | Gloss chuẩn | Thay thế | Bỏ sót | Chèn | WER | Đúng cả câu |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation | 2.722 | 14.004 | 4.421 | 5.493 | 271 | 72,73% | 87 |
+| Test | 2.722 | 14.346 | 4.416 | 5.795 | 254 | 72,95% | 86 |
+
+WER trên test còn cao hơn mục tiêu 30% là 42,95 điểm phần trăm. Các phép đo dùng chuỗi điểm mốc lưu sẵn. Độ trễ từ lúc người dùng ký trước camera đến khi nghe tiếng Việt và chất lượng giọng đọc thực tế chưa được xác minh. Câu “Lớp trưởng là ai?” là mẫu trình diễn từ train.
+
+## Chạy bản cục bộ trên Windows
+
+Dùng Python 3.11. Nếu dùng camera, cần thêm Node.js và npm. Từ thư mục gốc của kho mã, chạy trong PowerShell.
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-live.txt
+```
+
+Đặt các tệp E22 đã được cấp quyền vào `checkpoints/model/`. Kho công khai chỉ chứa mã nguồn. Người chưa có trọng số có thể chạy các kiểm thử bên dưới.
+
+| Tệp | Mục đích |
+|---|---|
+| `model.pt` | Trọng số E22 đã chọn |
+| `config.json`, `dataset.json`, `vocab.json`, `history.json` | Xác minh cấu hình, dữ liệu, thứ tự nhãn và lịch sử 25 epoch |
+| `sentences.json` | Bảng tra tiếng Việt từ train. Nếu thiếu hoặc sai mã kiểm tra, ứng dụng ngừng tự đọc theo bảng. |
+
+Bản cục bộ kiểm tra SHA-256 và cấu trúc mô hình trước suy luận. Cần tối thiểu 1.500 MiB RAM trống khi nạp. Với camera, cài thêm bộ trích điểm bằng lệnh sau. Có thể bỏ qua bước này nếu chỉ dùng tệp.
+
+```powershell
 .\.venv\Scripts\python.exe -m scripts.install_live_assets
 ```
 
-Bước cài đặt cuối tải bộ trích điểm cho camera vào `.state/camera_assets`. Nếu chỉ dùng tệp keypoint, có thể bỏ qua bước tải này.
-
-- **Bắt buộc để suy luận** — đặt gói E20 đã được cấp quyền ở `.state/live_E20.zip` hoặc đặt biến môi trường `VSL_E20` tới gói tương ứng. Máy chủ kiểm tra SHA-256 của gói, trọng số và cấu trúc mô hình trước khi phục vụ. Cần tối thiểu 1.500 MiB RAM trống khi nạp.
-- **Để tra câu gốc** — đặt chỉ mục đã duyệt ở `.state/live_sentences.json`. Công cụ `scripts/live_sentences.py` dành cho người có đủ chỉ mục huấn luyện, cơ sở dữ liệu câu gốc và bảng duyệt riêng.
-- **Tệp đầu vào** — NPY với kích thước `[T,137,4]` hoặc NPZ chứa `compact` hay bộ 553 điểm gốc theo `app/inputs.py`. Bốn kênh là X, Y, Z và độ tin cậy. Giới hạn 1.200 khung hình và 24 MiB. Máy chủ từ chối tệp có metadata gắn nhãn test.
+Chạy `Mo_model.cmd` hoặc lệnh bên dưới rồi mở [ViSign trên máy](http://127.0.0.1:8874). Chọn tệp NPY hoặc NPZ. Với camera, chỉ bật khi người dùng đồng ý. Giọng đọc cần giọng tiếng Việt cục bộ trong trình duyệt.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.run_vsl_live
 ```
 
-Mở [ViSign trên máy](http://127.0.0.1:8874) sau khi máy chủ báo sẵn sàng. Có thể chạy `Mo_ModelV1.cmd` nếu môi trường Python đã được kích hoạt và có npm.
+## Mã nguồn
 
-### Mã nguồn và kiểm thử
-
-| Thành phần | Vai trò |
+| Đường dẫn | Chức năng |
 |---|---|
-| `app/live/`, `app/live_server.py` | Giao diện camera và tệp, WebSocket, tra câu và đọc tiếng Việt |
-| `m4/model.py`, `m4/checks.py` | ModelV1, trạng thái xử lý theo cụm và đối chiếu đầu ra |
-| `m4v2/`, `scripts/m4_v2_reader.py` | Chỉ mục dữ liệu 2.1 sau cách ly, 21.765 mẫu train và 2.721 mẫu validation, bộ mã BPE và vòng huấn luyện CTC |
-| `scripts/m4v21_diag_e20.py` | Mã chẩn đoán dùng trong phiên Kaggle đã nạp E20 và validation, cần các biến của notebook |
+| `app/live/`, `app/live_server.py` | Giao diện, kiểm tra tệp và truyền điểm mốc tới máy chủ cục bộ qua WebSocket |
+| `m4/model.py`, `m4/selected.py` | Kiến trúc, kiểm tra checkpoint và giải mã DirectGloss |
+| `m4/model_eval.py`, `scripts/model_test.py` | Chấm WER và tách gói đánh giá có kiểm soát khỏi dữ liệu phát triển |
+| `scripts/direct25_*.py`, `scripts/gloss_loader.py` | Chuẩn bị gói train/validation và tạo notebook huấn luyện với dữ liệu riêng |
+| `web/e22/` | Mã bản chạy trực tiếp trong trình duyệt. Cần bộ tài nguyên riêng trước khi triển khai. |
 
-Tên thư mục `m4v2` chỉ phiên bản quy trình dữ liệu của ModelV1. Gói dữ liệu, trọng số, câu tham chiếu, hồ sơ cá nhân và thông tin đăng nhập được lưu riêng.
+Bản trình duyệt dùng `ui/direct22.json`, `ui/sentences22.json`, `ui/mapping.json`, hai phần trọng số `ui/e22-0.bin` và `ui/e22-1.bin`, thư viện fflate và ONNX Runtime Web trong `static/vendor/` và MediaPipe trong `vision/`. Thư mục này không cần thiết để chạy máy chủ Python.
 
-Các kiểm thử sau dùng dữ liệu giả lập và không yêu cầu checkpoint.
+Các công cụ nghiên cứu dùng `VISIGN_DATA_ROOT` và `VISIGN_OUTPUT_ROOT` nếu được khai báo, mặc định là `.state/directgloss/dataset` và `.state/directgloss/outputs`. Dữ liệu gốc, bảng câu, checkpoint, dự đoán từng clip và hồ sơ sinh viên được lưu riêng.
+
+## Kiểm thử mã nguồn
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-web-dev.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_selected_model.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_live_modelv1.py
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_m4v21_diag_e20.py
-node --test tests/live-sentence.test.mjs
+node --test tests/live-sentence.test.mjs tests/directgloss-e22.test.mjs
 ```
+
+Các ca cần tài nguyên riêng tự bỏ qua khi thiếu tệp. Kiểm thử luồng dùng dữ liệu giả lập và không chạy huấn luyện. Mã BPE trong `m4v2/` phục vụ đối chiếu phiên bản trước. Bản E22 giải mã trực tiếp từng ID gloss.
 
 ---
 
