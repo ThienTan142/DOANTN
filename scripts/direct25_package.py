@@ -5,6 +5,7 @@ from m4.data import guard, check, sha, dump
 from scripts.gloss_loader import prepare_suffix
 import os
 PRIVATE=Path(__file__).resolve().parents[1]/'.state'/'directgloss'
+SOURCE_ROOT=Path(os.environ.get('VISIGN_SOURCE_ROOT', PRIVATE/'source'))
 ROOT=Path(os.environ.get('VISIGN_DATA_ROOT', PRIVATE/'dataset'))
 INDEX=ROOT/'07_spelling_reviewed/development'
 SHARDS=ROOT/'03_arrays/development/shards'

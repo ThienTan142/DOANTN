@@ -1,0 +1,82 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chiếu khung xương • Ba cụm gloss</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f8;color:#163147;font:16px/1.45 system-ui;margin:0}main{max-width:1190px;margin:auto;padding:22px}small{letter-spacing:1px;font-weight:700;color:#147364}h1{margin:5px 0 15px;font-size:clamp(22px,3vw,31px)}nav,.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cad7df;border-radius:8px;cursor:pointer}button[aria-pressed=true],#play{background:#10685f;color:white;border-color:#10685f}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}article,.control{min-width:0;padding:14px;background:white;border:1px solid #dae2e9;border-radius:14px}article select{width:100%;margin:6px 0 0}canvas{width:100%;display:block;background:#102237;border-radius:9px}mark{background:#bdf4e4;color:#104d47;font-weight:bold;border-radius:4px;padding:1px 4px}.gloss{margin:12px 0;min-height:3em}.note,.ref{font-size:14px;color:#496278}.ref{margin-top:6px}.status{font-variant-numeric:tabular-nums;font-size:14px;margin-top:8px}.control input[type=range]{width:100%;accent-color:#10685f;cursor:pointer;margin:8px 0 14px}label{cursor:pointer}#hint{margin:14px 0 0;border-left:3px solid #117c6b;padding-left:12px}.spacer{flex:1}#pct{font-variant-numeric:tabular-nums} @media(max-width:720px){main{padding:10px}section{grid-template-columns:1fr}article{padding:9px}.gloss{min-height:0}canvas{max-height:265px;object-fit:contain}}
+</style>
+<main><small>ĐỐI CHIẾU NỘI BỘ  /  TRAIN VÀ VALIDATION</small><h1>Ranh giới giữa các ký hiệu</h1>
+<nav><button>nói chuyện với</button><button>màu gì</button><button>bạn nói</button><div class="spacer"></div><b>Giữ nhãn gốc</b></nav>
+<p id="hint"></p><section id="cards"></section>
+<div class="control"><input aria-label="Tiến độ tương đối" id="bar" type="range" min="0" max="10000" value="0">
+<div class="line"><button id="play">Phát</button><button id="prev">−1</button><button id="next">+1</button><span id="pct"></span><div class="spacer"></div><label><input id="whole" type="checkbox"> Toàn câu</label>
+<select aria-label="Tốc độ" id="speed"><option value=".25">0,25×</option><option value=".5" selected>0,5×</option><option value="1">1×</option></select></div></div>
+<p class="note">Hai bên chạy theo cùng phần trăm thời lượng. Tốc độ và bước ±1 khung theo bên dài hơn. Khung đầu là 0, nguồn 30 khung/giây. Đoạn chọn là khoảng để quan sát, chưa xác nhận mốc gloss. Các clip chưa đánh dấu sẽ phát toàn câu.</p>
+<p class="note">Xanh và cam là hai luồng điểm tay. Bỏ trống điểm thiếu, không nội suy. G là nhóm trong đường dẫn. Mỗi cụm chỉ có một mã câu validation. Tệp chứa dữ liệu riêng tư và chạy ngoại tuyến.</p></main>
+<script>
+const {rows,edges,body,pairs}=__PAYLOAD__;
+const $=x=>document.getElementById(x), buttons=[...document.querySelectorAll('nav button')];
+const hints=['So sánh tay cam đi từ gần mặt xuống trước ngực và lúc hai tay tiến gần nhau. Xem cả #00 và #06 với #22.','So sánh phần cuối với câu ngắn #13. Trong câu có “tóc”, cần phân biệt chuyển động gần đầu với ký hiệu tiếp theo.','Đổi giữa #03 và #01 rồi đối chiếu với #29 hoặc #08. Chú ý các khung thiếu cả hai tay.'];
+const cards=['validation','train'].map((split,i)=>{
+ const a=document.createElement('article');
+ a.innerHTML='<small>'+split.toUpperCase()+'</small><select aria-label="Clip '+split+'"></select><div class="ref"></div><div class="gloss"></div><canvas width="840" height="600"></canvas><div class="status"></div>';
+ $('cards').append(a);
+ const sel=a.querySelector('select'),ctx=a.querySelector('canvas').getContext('2d');
+ sel.onchange=load;
+ return {split,sel,ctx,a};
+});
+let p=0,run=false,last=0,span=1;
+function load(){
+ stop();p=0;span=1;
+ for(const c of cards){
+  const r=rows[+c.sel.value],d=atob(r.b64),buf=new Uint8Array(d.length);
+  for(let i=0;i<d.length;i++)buf[i]=d.charCodeAt(i);
+  c.data=new DataView(buf.buffer);
+  c.lo=$('whole').checked?0:r.lo;c.hi=$('whole').checked?r.frames-1:r.hi;
+  span=Math.max(span,c.hi-c.lo);
+  c.a.querySelector('.ref').textContent=r.text;
+  const g=c.a.querySelector('.gloss');g.replaceChildren();
+  r.tokens.forEach((t,i)=>{if(i)g.append('  |  ');const e=document.createElement(i>=r.idx&&i<r.idx+r.width?'mark':'span');e.textContent=t;g.append(e)});
+ }draw();
+}
+function pick(i){
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
+ $('hint').textContent=hints[i];
+ cards.forEach((c,k)=>{
+  c.sel.replaceChildren();
+  for(const r of rows.filter(r=>r.g===rows[pairs[i][k]].g&&r.split===c.split)){
+   const o=document.createElement('option');o.value=r.id;o.textContent='#'+String(r.id).padStart(2,'0')+'   ·   Câu '+r.sid+'   ·   G'+r.group+'   ·   '+r.frames+' khung';c.sel.append(o);
+  }
+  c.sel.value=pairs[i][k];
+ });load()
+}
+function draw(){
+ $('bar').value=Math.round(p*10000);$('pct').textContent=(100*p).toFixed(1)+'%';
+ for(const c of cards){
+  const f=c.lo+Math.round(p*(c.hi-c.lo)),x=c.ctx;
+  x.clearRect(0,0,840,600);
+  const pts=Array.from({length:137},(_,j)=>{
+   const off=(f*137+j)*4, a=c.data.getInt16(off,true),b=c.data.getInt16(off+2,true);
+   return a===-32768||b===-32768?null:[420+a*162/4096,275+b*162/4096]
+  });
+  function dot(j,color,r){if(pts[j]){x.fillStyle=color;x.beginPath();x.arc(...pts[j],r,0,2*Math.PI);x.fill()}}
+  for(let j=55;j<137;j++)dot(j,'#aec8df',1.75);dot(42,'#aec8df',3);
+  for(const [off,links,col,w] of [[0,body,'#9abbd9',4],[0,edges,'#14efbe',3],[21,edges,'#ffb464',3]]){
+   x.strokeStyle=col;x.lineWidth=w;
+   for(const [a,b] of links)if(pts[a+off]&&pts[b+off]){x.beginPath();x.moveTo(...pts[a+off]);x.lineTo(...pts[b+off]);x.stroke()}
+   if(links===edges)for(let j=off;j<off+21;j++)dot(j,col,3.6)
+  }
+  const n=pts.slice(0,21).filter(Boolean).length,m=pts.slice(21,42).filter(Boolean).length;
+  c.a.querySelector('.status').textContent='Khung '+f+'  ('+c.lo+'–'+c.hi+')   ·   '+(n+m?'Xanh '+n+'/21   ·   Cam '+m+'/21':'Thiếu toàn bộ điểm tay')
+ }
+}
+function stop(){run=false;$('play').textContent='Phát';cancelAnimationFrame(last)}
+function move(d){stop();p=Math.min(1,Math.max(0,p+d/span));draw()}
+$('play').onclick=()=>{
+ if(run){stop();return}if(p>=1)p=0;
+ run=true;$('play').textContent='Dừng';let t=performance.now();
+ function tick(now){p=Math.min(1,p+(now-t)*.03*Number($('speed').value)/span);t=now;draw();if(p>=1)stop();else last=requestAnimationFrame(tick)}
+ last=requestAnimationFrame(tick)
+};
+$('bar').oninput=()=>{stop();p=+$('bar').value/10000;draw()};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('whole').onchange=load;
+buttons.forEach((b,i)=>b.onclick=()=>pick(i));pick(0);
+</script></html>
